@@ -12,7 +12,7 @@ class MLP(nn.Module):
         output_dim (int): Dimension of the output
         dropout_rate (float, optional): Dropout rate for regularization. Defaults to 0.1.
     """
-    def __init__(self, input_dim, hidden_dim, output_dim, dropout_rate=0.1):
+    def __init__(self, input_dim, hidden_dim, output_dim, dropout_rate=0.0):
         super(MLP, self).__init__()
         
         self.layer1 = nn.Linear(input_dim, hidden_dim)
