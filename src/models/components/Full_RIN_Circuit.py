@@ -10,17 +10,17 @@ from .MLP import MLP
 # We will return the latent and the interface after the last RIN block.
 
 class Full_RIN_Circuit(nn.Module):
-    def __init__(self, latent_dim, interface_dim, num_heads, num_compute_cycles, n_rin_blocks):
+    def __init__(self, latent_dim=128, interface_dim=128, num_heads=4, num_compute_cycles=4, n_rin_blocks=4, latent_seq_length=100):
         super().__init__()
         self.latent_dim = latent_dim
         self.interface_dim = interface_dim
         self.num_heads = num_heads
         self.num_compute_cycles = num_compute_cycles
         self.n_rin_blocks = n_rin_blocks
-        
+        self.latent_seq_length = latent_seq_length
         # Initialize the initial latent as a trainable parameter
         # Shape: (1, 1, latent_dim) - will be broadcasted to (batch_size, seq_len, latent_dim)
-        self.initial_latent = nn.Parameter(torch.zeros(1, 1, latent_dim))
+        self.initial_latent = nn.Parameter(torch.zeros(1, latent_seq_length, latent_dim))
 
         # Initialize MLP and LayerNorm for latent initialization
         self.latent_init_mlp = MLP(
