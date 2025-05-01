@@ -21,7 +21,8 @@ class Full_RIN_Circuit(nn.Module):
         # Initialize the initial latent as a trainable parameter
         # Shape: (1, 1, latent_dim) - will be broadcasted to (batch_size, seq_len, latent_dim)
         self.initial_latent = nn.Parameter(torch.zeros(1, latent_seq_length, latent_dim))
-
+        nn.init.trunc_normal_(self.initial_latent, std=0.02)
+        
         # Initialize MLP and LayerNorm for latent initialization
         self.latent_init_mlp = MLP(
             input_dim=latent_dim,

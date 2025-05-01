@@ -42,7 +42,7 @@ class Compute(nn.Module):
         self.num_heads = num_heads
         self.num_compute_cycles = num_compute_cycles
         
-        #now we want to do the attention and MLP block num_compute_cycles times
+        # Now we want to do the attention and MLP block num_compute_cycles times
         self.compute_blocks = nn.ModuleList([
             nn.ModuleList([
                 nn.LayerNorm(latent_dim),

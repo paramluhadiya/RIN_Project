@@ -17,8 +17,9 @@ def test_full_rin_circuit():
     num_heads = 4
     num_compute_cycles = 3
     n_rin_blocks = 2
+    latent_seq_length = 10
     
-    rin_circuit = Full_RIN_Circuit(latent_dim, interface_dim, num_heads, num_compute_cycles, n_rin_blocks)
+    rin_circuit = Full_RIN_Circuit(latent_dim, interface_dim, num_heads, num_compute_cycles, n_rin_blocks, latent_seq_length)
     
     # Test initialization
     assert rin_circuit.latent_dim == latent_dim
@@ -26,10 +27,11 @@ def test_full_rin_circuit():
     assert rin_circuit.num_heads == num_heads
     assert rin_circuit.num_compute_cycles == num_compute_cycles
     assert rin_circuit.n_rin_blocks == n_rin_blocks
+    assert rin_circuit.latent_seq_length == latent_seq_length
     
     # Test components
     assert isinstance(rin_circuit.initial_latent, torch.nn.Parameter)
-    assert rin_circuit.initial_latent.shape == (1, 1, latent_dim)
+    assert rin_circuit.initial_latent.shape == (1, latent_seq_length, latent_dim)
     assert isinstance(rin_circuit.latent_init_mlp, torch.nn.Module)
     assert isinstance(rin_circuit.latent_init_layer_norm, torch.nn.LayerNorm)
     assert len(rin_circuit.rin_blocks) == n_rin_blocks
@@ -38,21 +40,19 @@ def test_full_rin_circuit():
     # Test forward pass shape
     print("\nTesting forward pass shape...")
     batch_size = 8
-    seq_len = 10
-    interface = torch.randn(batch_size, seq_len, interface_dim)
-    prev_latent = torch.randn(batch_size, seq_len, latent_dim)
+    interface = torch.randn(batch_size, latent_seq_length, interface_dim)
+    prev_latent = torch.randn(batch_size, latent_seq_length, latent_dim)
     
     latent_output, interface_output = rin_circuit(interface, prev_latent)
-    assert latent_output.shape == (batch_size, seq_len, latent_dim)
-    assert interface_output.shape == (batch_size, seq_len, interface_dim)
+    assert latent_output.shape == (batch_size, latent_seq_length, latent_dim)
+    assert interface_output.shape == (batch_size, latent_seq_length, interface_dim)
     print("Shape tests passed!")
     
     # Test forward pass values
     print("\nTesting forward pass values...")
     batch_size = 2
-    seq_len = 3
-    interface = torch.ones(batch_size, seq_len, interface_dim)
-    prev_latent = torch.ones(batch_size, seq_len, latent_dim)
+    interface = torch.ones(batch_size, latent_seq_length, interface_dim)
+    prev_latent = torch.ones(batch_size, latent_seq_length, latent_dim)
     
     latent_output, interface_output = rin_circuit(interface, prev_latent)
     assert not torch.allclose(latent_output, torch.zeros_like(latent_output))
@@ -65,8 +65,8 @@ def test_full_rin_circuit():
     
     # Test gradients
     print("\nTesting gradients...")
-    interface = torch.randn(batch_size, seq_len, interface_dim, requires_grad=True)
-    prev_latent = torch.randn(batch_size, seq_len, latent_dim, requires_grad=True)
+    interface = torch.randn(batch_size, latent_seq_length, interface_dim, requires_grad=True)
+    prev_latent = torch.randn(batch_size, latent_seq_length, latent_dim, requires_grad=True)
     
     latent_output, interface_output = rin_circuit(interface, prev_latent)
     loss = latent_output.sum() + interface_output.sum()
@@ -80,8 +80,8 @@ def test_full_rin_circuit():
     
     # Test differentiability
     print("\nTesting differentiability...")
-    interface = torch.randn(batch_size, seq_len, interface_dim, requires_grad=True)
-    prev_latent = torch.randn(batch_size, seq_len, latent_dim, requires_grad=True)
+    interface = torch.randn(batch_size, latent_seq_length, interface_dim, requires_grad=True)
+    prev_latent = torch.randn(batch_size, latent_seq_length, latent_dim, requires_grad=True)
     
     latent_output, interface_output = rin_circuit(interface, prev_latent)
     assert latent_output.requires_grad
@@ -92,27 +92,25 @@ def test_full_rin_circuit():
     
     # Test initial latent broadcasting
     print("\nTesting initial latent broadcasting...")
-    # Try different batch sizes and sequence lengths
+    # Try different batch sizes
     batch_sizes = [1, 4, 8]
-    seq_lens = [1, 5, 10]
     
     for bs in batch_sizes:
-        for sl in seq_lens:
-            interface = torch.randn(bs, sl, interface_dim)
-            prev_latent = torch.randn(bs, sl, latent_dim)
-            latent_output, interface_output = rin_circuit(interface, prev_latent)
-            assert latent_output.shape == (bs, sl, latent_dim)
-            assert interface_output.shape == (bs, sl, interface_dim)
+        interface = torch.randn(bs, latent_seq_length, interface_dim)
+        prev_latent = torch.randn(bs, latent_seq_length, latent_dim)
+        latent_output, interface_output = rin_circuit(interface, prev_latent)
+        assert latent_output.shape == (bs, latent_seq_length, latent_dim)
+        assert interface_output.shape == (bs, latent_seq_length, interface_dim)
     print("Broadcasting tests passed!")
     
     # Test multiple RIN blocks
     print("\nTesting multiple RIN blocks...")
     # Create a circuit with more blocks
-    more_blocks = Full_RIN_Circuit(latent_dim, interface_dim, num_heads, num_compute_cycles, n_rin_blocks + 1)
+    more_blocks = Full_RIN_Circuit(latent_dim, interface_dim, num_heads, num_compute_cycles, n_rin_blocks + 1, latent_seq_length)
     
     # Get outputs with different number of blocks
-    interface = torch.randn(batch_size, seq_len, interface_dim)
-    prev_latent = torch.randn(batch_size, seq_len, latent_dim)
+    interface = torch.randn(batch_size, latent_seq_length, interface_dim)
+    prev_latent = torch.randn(batch_size, latent_seq_length, latent_dim)
     
     latent_output1, interface_output1 = rin_circuit(interface, prev_latent)
     latent_output2, interface_output2 = more_blocks(interface, prev_latent)
@@ -127,18 +125,17 @@ def test_full_rin_circuit():
     # Create circuits with different numbers of blocks
     block_counts = [1, 2, 4, 8]
     batch_size = 4
-    seq_len = 5
     
     # Initialize inputs
-    interface = torch.randn(batch_size, seq_len, interface_dim, requires_grad=True)
-    prev_latent = torch.randn(batch_size, seq_len, latent_dim, requires_grad=True)
+    interface = torch.randn(batch_size, latent_seq_length, interface_dim, requires_grad=True)
+    prev_latent = torch.randn(batch_size, latent_seq_length, latent_dim, requires_grad=True)
     
     # Store results for each block count
     results = []
     
     for n_blocks in block_counts:
         print(f"\nTesting with {n_blocks} blocks:")
-        circuit = Full_RIN_Circuit(latent_dim, interface_dim, num_heads, num_compute_cycles, n_blocks)
+        circuit = Full_RIN_Circuit(latent_dim, interface_dim, num_heads, num_compute_cycles, n_blocks, latent_seq_length)
         
         # Forward pass
         latent_output, interface_output = circuit(interface, prev_latent)
