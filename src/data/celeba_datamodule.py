@@ -28,14 +28,14 @@ class CelebADataModule(LightningDataModule):
 
         self.save_hyperparameters(logger=False)
 
-        print("data directory: ", data_dir)
-
         self.transforms = transforms.Compose(
             [
                 transforms.Resize((image_size, image_size)),
                 transforms.ToTensor(),
             ]
         )
+
+        self.data_dir = data_dir
 
         self.data_train: Optional[Dataset] = None
         self.data_val: Optional[Dataset] = None
@@ -50,6 +50,7 @@ class CelebADataModule(LightningDataModule):
     def setup(self, stage: Optional[str] = None) -> None:
         """Load and split the dataset."""
         print("entering setup")
+        print("data dir: ", self.data_dir)
         if self.trainer is not None:
             if self.hparams.batch_size % self.trainer.world_size != 0:
                 raise RuntimeError(
