@@ -60,7 +60,7 @@ class CelebaLitModule(LightningModule):
         self.val_loss.reset()
         self.val_loss_best.reset()
     
-    def model_step(self, batch:torch.Tensor) -> (torch.Tensor,torch.Tensor,torch.Tensor,torch.Tensor):
+    def model_step(self, batch:torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         """
         Performing a single training step on a batch of data. 
         Our training step is much more complicated than the MNIST example. 

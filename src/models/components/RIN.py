@@ -62,6 +62,3 @@ class RIN(nn.Module):
         ep = self.readout_block(x)
         return ep, z
 
-
-
-
