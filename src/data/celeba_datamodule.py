@@ -73,6 +73,9 @@ class CelebADataModule(LightningDataModule):
                 generator=torch.Generator().manual_seed(42),
             )
             print("random split done")
+            print("len(data_train): ", len(self.data_train))
+            print("len(data_val): ", len(self.data_val))
+            print("len(data_test): ", len(self.data_test))
 
     def train_dataloader(self) -> DataLoader[Any]:
         """Return training dataloader."""
