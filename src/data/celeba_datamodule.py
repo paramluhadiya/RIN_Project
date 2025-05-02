@@ -47,6 +47,7 @@ class CelebADataModule(LightningDataModule):
 
     def setup(self, stage: Optional[str] = None) -> None:
         """Load and split the dataset."""
+        print("entering setup")
         if self.trainer is not None:
             if self.hparams.batch_size % self.trainer.world_size != 0:
                 raise RuntimeError(
@@ -58,6 +59,7 @@ class CelebADataModule(LightningDataModule):
             dataset = JPGFolderDataset(self.hparams.data_dir, transform=self.transforms)
             
             dataset_size = len(dataset)
+            print("Dataset size: ", dataset_size)
             train_size = int(dataset_size * self.hparams.train_val_test_split[0])
             val_size = int(dataset_size * self.hparams.train_val_test_split[1])
             test_size = dataset_size - train_size - val_size
@@ -67,9 +69,11 @@ class CelebADataModule(LightningDataModule):
                 lengths=[train_size, val_size, test_size],
                 generator=torch.Generator().manual_seed(42),
             )
+            print("random split done")
 
     def train_dataloader(self) -> DataLoader[Any]:
         """Return training dataloader."""
+        print("Training dataset size: ", len(self.data_train))
         return DataLoader(
             dataset=self.data_train,
             batch_size=self.batch_size_per_device,
@@ -80,6 +84,7 @@ class CelebADataModule(LightningDataModule):
 
     def val_dataloader(self) -> DataLoader[Any]:
         """Return validation dataloader."""
+        print("Validation dataset size: ", len(self.data_val))
         return DataLoader(
             dataset=self.data_val,
             batch_size=self.batch_size_per_device,
@@ -90,6 +95,7 @@ class CelebADataModule(LightningDataModule):
 
     def test_dataloader(self) -> DataLoader[Any]:
         """Return test dataloader."""
+        print("Test dataset size: ", len(self.data_test))
         return DataLoader(
             dataset=self.data_test,
             batch_size=self.batch_size_per_device,
