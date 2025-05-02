@@ -45,6 +45,7 @@ class MNISTLitModule(LightningModule):
         optimizer: torch.optim.Optimizer,
         scheduler: torch.optim.lr_scheduler,
         compile: bool,
+        cond_prob: float = 0.5
     ) -> None:
         """Initialize a `MNISTLitModule`.
 
@@ -67,6 +68,9 @@ class MNISTLitModule(LightningModule):
         self.train_acc = Accuracy(task="multiclass", num_classes=10)
         self.val_acc = Accuracy(task="multiclass", num_classes=10)
         self.test_acc = Accuracy(task="multiclass", num_classes=10)
+
+        # cond prob 
+        self.cond_prob = cond_prob
 
         # for averaging loss across batches
         self.train_loss = MeanMetric()

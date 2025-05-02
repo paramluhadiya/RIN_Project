@@ -22,15 +22,15 @@ class Read(nn.Module):
 
     def forward(self, latent_input, interface_input):
         # Pre norm
-        latent_input = self.pre_norm(latent_input)
+        latent_input_normed = self.pre_norm(latent_input)
         # Cross attention with residual connection
-        latent_input = latent_input + self.cross_MHA_read(query=latent_input, 
+        latent_input = latent_input + self.cross_MHA_read(query=latent_input_normed, 
                                                           key=interface_input, 
                                                           value=interface_input)[0]
         # Norm after the cross attention
-        latent_input = self.post_norm(latent_input)
+        latent_input_normed = self.post_norm(latent_input)
         # MLP with residual connection
-        latent_input = latent_input + self.MLP(latent_input)
+        latent_input = latent_input + self.MLP(latent_input_normed)
         
         return latent_input
 
@@ -59,15 +59,15 @@ class Compute(nn.Module):
     def forward(self, latent_input):
         for block in self.compute_blocks:
             # Pre norm  
-            latent_input = block[0](latent_input) 
+            latent_input_normed = block[0](latent_input) 
             # Cross attention with residual connection
-            latent_input = latent_input + block[1](query=latent_input, 
-                                                   key=latent_input, 
-                                                   value=latent_input)[0] 
+            latent_input = latent_input + block[1](query=latent_input_normed, 
+                                                   key=latent_input_normed, 
+                                                   value=latent_input_normed)[0] 
             # Post norm
-            latent_input = block[2](latent_input) 
+            latent_input_normed = block[2](latent_input) 
             # MLP with residual connection
-            latent_input = latent_input + block[3](latent_input) 
+            latent_input = latent_input + block[3](latent_input_normed) 
         
         return latent_input
 
@@ -96,15 +96,15 @@ class Write(nn.Module):
 
     def forward(self, latent_input, interface_input):
         # Norm before the cross attention
-        interface_input = self.pre_norm(interface_input)
+        interface_input_normed = self.pre_norm(interface_input)
         # Cross attention with residual connection
-        interface_input = interface_input + self.cross_MHA_write(query=interface_input, 
+        interface_input = interface_input + self.cross_MHA_write(query=interface_input_normed, 
                                                                  key=latent_input, 
                                                                  value=latent_input)[0]
         # Norm after the cross attention
-        interface_input = self.post_norm(interface_input)
+        interface_input_normed = self.post_norm(interface_input)
         # MLP with residual connection
-        interface_input = interface_input + self.MLP(interface_input)
+        interface_input = interface_input + self.MLP(interface_input_normed)
 
         return interface_input
     

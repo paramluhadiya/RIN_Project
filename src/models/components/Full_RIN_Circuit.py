@@ -19,7 +19,7 @@ class Full_RIN_Circuit(nn.Module):
         self.n_rin_blocks = n_rin_blocks
         self.latent_seq_length = latent_seq_length
         # Initialize the initial latent as a trainable parameter
-        # Shape: (1, 1, latent_dim) - will be broadcasted to (batch_size, seq_len, latent_dim)
+        # Shape: (1, seq_len, latent_dim) - will be broadcasted to (batch_size, seq_len, latent_dim)
         self.initial_latent = nn.Parameter(torch.zeros(1, latent_seq_length, latent_dim))
         nn.init.trunc_normal_(self.initial_latent, std=0.02)
         
@@ -49,14 +49,19 @@ class Full_RIN_Circuit(nn.Module):
             Tuple of (latent, interface) after processing through all RIN blocks
         """
         # Initialize the latent state
-        # Broadcast initial_latent to match batch_size and seq_len
-        batch_size, seq_len = interface.shape[:2]
-        initial_latent = self.initial_latent.expand(batch_size, seq_len, -1)
+        # Latent seq length is NOT INTERFACE SEQ LENGTH!!!!
+        # Only need to expand initial latent to match batch size.
+        # For future reference: be very careful with the shape of latents. ONLY BATCH SIZE IS THE SAME AS FOR INTERFACE.
+        batch_size = interface.shape[0]
+        initial_latent = self.initial_latent.expand(batch_size, -1, -1)
         
         # Compute initial latent state
-        latent_start = initial_latent + self.latent_init_layer_norm(
-            prev_latent + self.latent_init_mlp(prev_latent)
-        )
+        if prev_latent is None:
+            latent_start = initial_latent
+        else:
+            latent_start = initial_latent + self.latent_init_layer_norm(
+                prev_latent + self.latent_init_mlp(prev_latent)
+            )
         
         # Process through RIN blocks
         for rin_block in self.rin_blocks:

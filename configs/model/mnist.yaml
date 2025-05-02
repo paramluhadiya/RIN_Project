@@ -21,5 +21,8 @@ net:
   lin3_size: 64
   output_size: 10
 
+# cond prob 
+cond_prob: 0.5
+
 # compile model for faster training with pytorch 2.0
 compile: false
