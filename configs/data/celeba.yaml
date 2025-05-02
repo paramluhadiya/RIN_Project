@@ -1,4 +1,4 @@
-_target_: src.data.celeba_datamodule.CelebaDataModule
+_target_: src.data.celeba_datamodule.CelebADataModule
 data_dir: ${paths.data_dir}
 batch_size: 32 # Needs to be divisible by the number of devices (e.g., if in a distributed setup)
 # Total number of images is 202599
