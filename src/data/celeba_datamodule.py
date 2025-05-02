@@ -36,6 +36,7 @@ class CelebADataModule(LightningDataModule):
         )
 
         self.data_dir = data_dir
+        self.train_val_test_split = train_val_test_split
 
         self.data_train: Optional[Dataset] = None
         self.data_val: Optional[Dataset] = None
@@ -63,8 +64,8 @@ class CelebADataModule(LightningDataModule):
             
             dataset_size = len(dataset)
             print("Dataset size: ", dataset_size)
-            train_size = int(dataset_size * self.hparams.train_val_test_split[0])
-            val_size = int(dataset_size * self.hparams.train_val_test_split[1])
+            train_size = int(dataset_size * self.train_val_test_split[0])
+            val_size = int(dataset_size * self.train_val_test_split[1])
             test_size = dataset_size - train_size - val_size
             
             self.data_train, self.data_val, self.data_test = random_split(
