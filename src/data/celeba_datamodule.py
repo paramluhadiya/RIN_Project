@@ -28,6 +28,8 @@ class CelebADataModule(LightningDataModule):
 
         self.save_hyperparameters(logger=False)
 
+        print("data directory: ", data_dir)
+
         self.transforms = transforms.Compose(
             [
                 transforms.Resize((image_size, image_size)),
