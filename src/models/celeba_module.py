@@ -13,13 +13,14 @@ class CelebaLitModule(LightningModule):
                  net:torch.nn.Module, 
                  optimizer:torch.optim.Optimizer, 
                  scheduler:torch.optim.lr_scheduler, 
-                 compile:bool) -> None:
+                 compile:bool,
+                 cond_prob:float) -> None:
         """
         net: model to train
         optimizer: whatever optimizer
         scheduler: learning rate scheduler
         compile: whether to compile the model
-        
+        cond_prob: probability of conditioning the model. 
         """
         
         super().__init__()
@@ -42,6 +43,8 @@ class CelebaLitModule(LightningModule):
         # Tracking best so far validation loss:
 
         self.val_loss_best = MaxMetric()
+
+        self.cond_prob = cond_prob
 
     def forward(self, x:torch.Tensor, z: torch.Tensor):
         """Perform a forward pass through the model `self.net`.
@@ -84,10 +87,7 @@ class CelebaLitModule(LightningModule):
         z_last = None
         # Including this next bit simply for testing purposes. 
         # TODO: Remove this once we have a proper way to test the model. 
-        try:
-            p = self.hparams.conditioning_prob
-        except:
-            p = 0.5
+        p = self.cond_prob
         if torch.rand(1, device=x_no_noise.device) < p:
             #perform the conditioned step
             _, z_last = self.forward(x_noised, z_last)
