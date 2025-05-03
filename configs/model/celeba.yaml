@@ -21,7 +21,7 @@ net:
   num_compute_cycles: 4
   n_rin_blocks: 4
   img_size: 224
-  patch_size: 16
+  patch_size: 4
   hidden_dim: 512
   latent_seq_length: 100
 

@@ -3,7 +3,7 @@ data_dir: ${paths.data_dir}
 batch_size: 32 # Needs to be divisible by the number of devices (e.g., if in a distributed setup)
 # Total number of images is 202599
 # We have no test, so we split the training set into train and val. 
-train_val_test_split: [0.8, 0.1, 0.1]
+train_val_test_split: [0.1, 0.05, 0.85]
 num_workers: 0
 pin_memory: False
-image_size: 224
+image_size: 64
